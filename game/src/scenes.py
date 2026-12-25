@@ -8,6 +8,7 @@ from src.spriteclasses import Player, Prop, Door, Witch, Monster, Hole, Ghost
 from src.interaction import Dialog, Friend, Passcode, Piano
 from src.lighting import Light, Dim
 from src.soundbar import sfx, music
+from src.jumpscare import Jumpscare, crash
 
 pygame.init()
 
@@ -301,7 +302,7 @@ class Scene3(Room):
 class MonsterRoom(Room):
     '''
     A room where the monster with the axe can catch the player.
-    When it happens, the screen is black, and the next Play starts the room from the beginning
+    When it happens, the screen goes black, the jumpscare video plays and the game crashes
     '''
     def __init__(self, scene_manager):
         super().__init__(scene_manager)
@@ -311,6 +312,7 @@ class MonsterRoom(Room):
         self.silent = False     #the usual music and ambience of the basement are off
 
         self.state = None
+        self.jumpscare = None
         self.clock = 0          #milliseconds
         self.last_tick = 0
         self.paused = False
@@ -336,24 +338,25 @@ class MonsterRoom(Room):
         self.monster.chase(self.player.cell, can_walk)
         if self.monster.touches(self.player):
             self.state = "caught"
-            self.monster_channel.stop()
+            self.jumpscare = Jumpscare()
 
     def play(self, events):
+        #there is no escape from it, not even to the menu
+        if self.state == "caught":
+            if self.jumpscare.run():
+                crash()
+            return
+
         if pressed_key(events, pygame.K_ESCAPE):
             self.paused = True
             self.monster_channel.pause()
             self.play_music(True)
-            if self.state == "caught":
-                self.__init__(self.scene_manager)
         elif self.paused:
             self.paused = False
             self.monster_channel.unpause()
             self.play_music(not self.silent)
 
-        if self.state == "caught":
-            self.screen.fill((0,0,0))
-        else:
-            super().play(events)
+        super().play(events)
 
     def standing(self):
         return super().standing() + ([self.monster] if self.monster else [])
@@ -361,14 +364,14 @@ class MonsterRoom(Room):
 
 class Scene4(MonsterRoom):
     '''
-    The player hears someone and finds a note. After it is read, there are 15 seconds to hide in the locker:
+    The player hears someone and finds a note. After it is read, there are 4 seconds to hide in the locker:
     the monster with the axe is coming. It walks past the locker and leaves,
     or, if the player did not hide, runs after them
     '''
     name = "scene4"
     next_scene = "scene5"
 
-    time_to_hide = 15000        #milliseconds after the note is read
+    time_to_hide = 4000         #milliseconds after the note is read
     row = 4                     #the monster walks along this row of tiles
 
     def __init__(self, scene_manager):
@@ -384,7 +387,7 @@ class Scene4(MonsterRoom):
         #passing - the monster walks past the locker
         #gone - it is safe now
         #chase - the player did not hide in time
-        #caught - black screen
+        #caught - the jumpscare, then the game crashes
         #the clock starts when the note is read
 
     def interact(self, prop):
@@ -558,7 +561,7 @@ class Scene7(MonsterRoom):
     #frames per tile of the monster. The player needs 12
     slowest = 18
     fastest = 11
-    speed_up = 750              #milliseconds until the monster needs one frame less
+    speed_up = 800              #milliseconds until the monster needs one frame less
 
     dark_time = 700             #how long the empty corridor is shown after the fall
 
@@ -572,7 +575,7 @@ class Scene7(MonsterRoom):
         #chase - the monster runs after the player
         #falling - the floor opens
         #fallen - nobody is in the corridor except for the monster
-        #caught - black screen
+        #caught - the jumpscare, then the game crashes
 
     def update(self):
         self.tick()

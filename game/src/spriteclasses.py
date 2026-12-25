@@ -8,6 +8,23 @@ from src.config import screen, TILE, SCALE
 from src.tilemap import DIRECTIONS
 from src.utils import load_image
 
+
+def make_shadow(width, height, soft = 0.35):
+    '''
+    A black oval with soft edges, like the one under the monster. The size is in the pixels of the art,
+    so the edges are as blocky as the rest of it. soft is how much of the oval gets lighter to the edge
+    '''
+    shadow = pygame.Surface((width, height), pygame.SRCALPHA)
+    for x in range(width):
+        for y in range(height):
+            #how far the pixel is from the middle: 1 is the edge of the oval
+            dx = (x + 0.5 - width / 2) / (width / 2)
+            dy = (y + 0.5 - height / 2) / (height / 2)
+            distance = (dx * dx + dy * dy) ** 0.5
+            alpha = max(0, min(1, (1 - distance) / soft))
+            shadow.set_at((x, y), (0, 0, 0, round(alpha * 255)))
+    return pygame.transform.scale(shadow, (width * SCALE, height * SCALE))
+
 class Walker(pygame.sprite.Sprite):
     '''
     Someone who always stands on a tile and walks from one tile to another
@@ -88,6 +105,8 @@ class Player(Walker):
             "right" : (9 * SCALE, -1 * SCALE)
         }
 
+        self.shadow = make_shadow(15, 5)
+
         self.foot = 0           #which foot goes first, changes every step
         self.held = []          #arrow keys that are held right now, the last pressed one goes last
         self.depth = 0          #how deep the player has fallen, in pixels
@@ -131,6 +150,11 @@ class Player(Walker):
         #how far the feet are from the edge of the tile. Everything below it is hidden by the floor when the player falls
         lift = 2 * SCALE - int(self.depth)
         visible = (0, 0, rect.width, rect.height + min(0, lift))
+        #the shadow stays on the floor, so it is not there anymore when the player falls through it
+        if not self.depth:
+            #the feet stand in the middle of the shadow
+            shadow = self.shadow.get_rect(center = (rect.centerx, rect.bottom - lift - SCALE // 2))
+            self.screen.blit(self.shadow, shadow.move(-camera[0], -camera[1]))
         self.screen.blit(image, rect.move(-camera[0], -camera[1] - lift), visible)
 
 

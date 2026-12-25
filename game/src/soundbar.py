@@ -3,10 +3,11 @@ from array import array
 import pygame
 pygame.init()
 
-def cut(sound, start, end, fade = 0):
+def cut(sound, start, end, fade = 0, fade_in = 0):
     '''
     Takes only a part of a sound. All of the numbers are in seconds.
-    fade is how long the end gets quieter, so that the sound does not stop with a click
+    fade is how long the end gets quieter, so that the sound does not stop with a click.
+    fade_in is how long the beginning gets louder, so that it does not start suddenly in the middle
     '''
     frequency, size, channels = pygame.mixer.get_init()
     frame = abs(size) // 8 * channels
@@ -14,9 +15,14 @@ def cut(sound, start, end, fade = 0):
     quiet = int(fade * frequency) * channels
     for i in range(1, quiet + 1):
         samples[-i] = samples[-i] * i // quiet
+    louder = int(fade_in * frequency) * channels
+    for i in range(louder):
+        samples[i] = samples[i] * i // louder
     return pygame.mixer.Sound(buffer = samples.tobytes())
 
-#the steps with the axe get louder for 16 seconds, the rest of the file is silence.
+#the steps with the axe get louder for 16 seconds, the rest of the file is silence. A scrape comes every 2 seconds.
+#Only the last 6 seconds are played, so the player does not wait too long in the locker: the monster comes when
+#they are over. It has to be later than Scene4.time_to_hide, otherwise the monster passes by a player who is not hidden.
 #the loop is the last two scrapes of the axe. It is cut where the end meets the beginning without a click
 axe_steps = pygame.mixer.Sound("sfx/axe_steps.mp3")
 
@@ -33,7 +39,7 @@ sfx = {
     "laughter" : pygame.mixer.Sound("sfx/laughter.mp3"),
     "timer" : pygame.mixer.Sound("sfx/timer.mp3"),
     "axe" : pygame.mixer.Sound("sfx/axe.mp3"),
-    "axe_steps" : cut(axe_steps, 0, 15.9616),
+    "axe_steps" : cut(axe_steps, 9.9668, 15.9616, fade_in = 1.5),
     "axe_steps_loop" : cut(axe_steps, 11.9668, 15.9616)
 
 }

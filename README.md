@@ -12,7 +12,7 @@ As of 5th of August 2024 I, n-n06, have started complete refactor of the code of
 ```
 git clone https://github.com/Zhanar1s/Game-Jam
 ```
-2. Install pygame:
+2. Install pygame and OpenCV (it plays the video of the jumpscare):
 ```
 pip install -r game/documentation/requirements.txt
 ```
@@ -48,6 +48,7 @@ game/
         spriteclasses.py    player, monster, witch, doors and other objects
         interaction.py      text box, keypad, piano
         lighting.py         lantern light, fades between the rooms
+        jumpscare.py        the video when the monster catches the player, and the crash after it
         menu.py             menu and settings
         soundbar.py         sounds and music
         utils.py            loading of pictures and fonts, buttons, sliders
