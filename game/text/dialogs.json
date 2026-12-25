@@ -49,7 +49,7 @@
     "scene2":{
         "papernote1" : [
             "Note1",
-            "Had to take out some pages out of my calc2 notebook to write notes",
+            "Had to take out some pages out of my differential equations notebook to write notes",
             "Maybe I should leave them as I walk through this basement..."
         ]
     },
@@ -75,7 +75,7 @@
     "scene5":{
         "papernote4" : [
             "Note4",
-            "I can't. I CAN'T. This is too much for my mental health.",
+            "I can't. I CAN'T. This is too much for me.",
             "I hear sounds where they should not be",
             "Sometimes I start hearing the sound of a piano......",
             "She also played the piano....",
@@ -85,7 +85,7 @@
             "I still remember her playing the piano for the first time.",
             "She would play Twinkle Twinkle Little Star at first",
             "I remember her being so excited when she learned this melody",
-            "I think it goes like C-G-A-G.....",
+            "I think it goes like C-..........",
             ".................(The rest is unclear)"
         ],
         "cabinet" : [
@@ -96,10 +96,17 @@
             "In the next instant you see a vibrant yellow sketchbook",
             "Once you open it, you see..............",
             "Music notations practice and some scribbles on the hard cover that go",
+            "'G - Sol - 5'",
             "'C - Do - 1'",
             "'D - Re - 2'",
+            "'A - La - 6'",
             "'E - Mi - 3...'",
             "The rest is either illegible or destroyed by time"
+        ],
+        "piano" : [
+            "You sit down at an old piano. It is still in tune",
+            "The letter keys C, D, E, F, G, A and B play the notes with the same names",
+            "For example, press A to hear the note A. Press ESC to step away"
         ],
         "password" : "1565"
     },
@@ -111,7 +118,8 @@
             "I would go see her. My little sister.",
             "I hope she does not get mad.",
             "I didn't really visit her because of uni stuff",
-            "I have to get out of here"
+            "I have to get out of here",
+            "This looks like an exit!!"
         ]
     },
     "scene7":{

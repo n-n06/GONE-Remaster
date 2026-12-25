@@ -1,6 +1,12 @@
-from scenemanager import Game
+import os
+import sys
+
+# The assets are loaded with relative paths, so the game has to run from its own folder
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+from src.scenemanager import Game
 
 if __name__ == "__main__":
-    game = Game()
+    # "python main.py scene4" makes Play start from that scene. Handy for testing
+    game = Game(sys.argv[1] if len(sys.argv) > 1 else "intro")
     game.run()
-
