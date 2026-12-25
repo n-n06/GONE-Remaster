@@ -10,9 +10,10 @@ As of 5th of August 2024 I, n-n06, have started complete refactor of the code of
 ### Installation
 1. Clone the github repo at:
 ```
-git clone https://github.com/Zhanar1s/Game-Jam
+git clone https://github.com/n-n06/GONE-Remaster
+cd GONE-Remaster
 ```
-2. Install pygame and OpenCV (it plays the video of the jumpscare):
+2. Install pygame and OpenCV:
 ```
 pip install -r game/documentation/requirements.txt
 ```
