@@ -1,3 +1,6 @@
+import getpass
+import os
+import shutil
 import sys
 
 import cv2
@@ -6,8 +9,24 @@ import pygame
 from src.config import screen
 
 
+def get_username():
+    '''
+    The name the player logged into the computer with. getpass looks at the same things on
+    Windows, macOS and Linux. If it finds nothing, the name of the home folder is used instead
+    '''
+    try:
+        return getpass.getuser()
+    except Exception:
+        return os.path.basename(os.path.expanduser("~"))
+
+
+USERNAME = get_username()
+
 ERROR_TITLE = "HELP ME"
-ERROR_MESSAGE = "IT IS UNFAIR. I DON'T WANNA DIE"
+ERROR_MESSAGE = f"HELP ME, {USERNAME}"
+
+#the file that is copied to the desktop after the crash
+GONE_FILE = "text/gone.txt"
 
 
 class Jumpscare():
@@ -90,11 +109,60 @@ class Jumpscare():
 
 def crash():
     '''
-    Closes the game and shows an error window, as if something went really wrong
+    Closes the game, leaves a file on the desktop and shows an error window, as if something went really wrong.
+    The file comes first, so it is there even if the error window is never closed
     '''
     pygame.quit()
+    leave_file()
     show_error(ERROR_TITLE, ERROR_MESSAGE)
     sys.exit(1)
+
+
+def find_desktop():
+    '''
+    Where the desktop folder is. Returns None if there is no desktop
+    '''
+    home = os.path.expanduser("~")
+    desktop = os.path.join(home, "Desktop")
+
+    if sys.platform == "win32":
+        #the desktop can be moved, for example into OneDrive, so Windows itself is asked where it is
+        try:
+            import ctypes
+            path = ctypes.create_unicode_buffer(260)
+            #0x10 is the desktop folder of the user
+            if ctypes.windll.shell32.SHGetFolderPathW(None, 0x10, None, 0, path) == 0:
+                desktop = path.value
+        except Exception:
+            pass
+
+    elif sys.platform != "darwin":
+        #on Linux the name of the desktop folder depends on the language, it is written in user-dirs.dirs
+        config = os.environ.get("XDG_CONFIG_HOME") or os.path.join(home, ".config")
+        try:
+            with open(os.path.join(config, "user-dirs.dirs"), encoding = "utf-8") as file:
+                for line in file:
+                    if line.startswith("XDG_DESKTOP_DIR="):
+                        desktop = line.split("=", 1)[1].strip().strip('"').replace("$HOME", home)
+        except OSError:
+            pass
+
+    #the home folder itself means that the desktop is turned off
+    if os.path.isdir(desktop) and os.path.abspath(desktop) != os.path.abspath(home):
+        return desktop
+    return None
+
+
+def leave_file():
+    '''
+    Copies gone.txt to the desktop. If it does not work, the game crashes as usual without it
+    '''
+    try:
+        desktop = find_desktop()
+        if desktop:
+            shutil.copyfile(GONE_FILE, os.path.join(desktop, os.path.basename(GONE_FILE)))
+    except Exception:
+        pass
 
 
 def show_error(title, message):

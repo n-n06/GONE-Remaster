@@ -3,11 +3,14 @@ GONE is a short story-focused horror game about a student who gets lost in the b
 
 It started as a side-scroller and is now a top-view game: walk around, read the notes, solve the puzzles and do not get caught.
 
-## Further development
+### Further development
 As of 5th of August 2024 I, n-n06, have started complete refactor of the code of the game to make it more suitable for modern Python project standards. I hope that I will finish polishing this project very soon so that people could enjoy optimized playing experience.
 
+As of 28th of December 2026, the remaster has been complete. Currently, it is on the playtest stage, so feel free to open a GitHub issue, if you have suggestions to improve tthe game
 
 ### Installation
+> If you are running on macOS, you might have a pop-up that says "Allow Python access to desktop files?". If so, press Yes, since this is required for maximum immersion
+
 1. Clone the github repo at:
 ```
 git clone https://github.com/n-n06/GONE-Remaster
