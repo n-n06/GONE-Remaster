@@ -28,6 +28,8 @@ python game/main.py
 ```
 To start from a particular scene, add its name: `python game/main.py scene4`. The names are `intro`, `scene1` - `scene7`, `limbo`, `university` and `finale`.
 
+When the monster catches the player, the game remembers where to continue in `game/save.txt`: the room where it happened, or for the chase the room before it. The file is removed when the finale is reached. Delete it to start from the beginning.
+
 ### Run the game
 1. Customization in the settings tab: volume of sound effects and music
 2. Press Play to play
@@ -53,6 +55,7 @@ game/
         interaction.py      text box, keypad, piano
         lighting.py         lantern light, fades between the rooms
         jumpscare.py        the video when the monster catches the player, and the crash after it
+        save.py             the room to continue from after the crash
         menu.py             menu and settings
         soundbar.py         sounds and music
         utils.py            loading of pictures and fonts, buttons, sliders

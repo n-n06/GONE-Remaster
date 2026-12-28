@@ -1,6 +1,7 @@
 import pygame
 
 from src.soundbar import sfx, music
+from src import save
 
 from src.config import screen
 from src.menu import Settings, Menu
@@ -13,7 +14,7 @@ class Game():
     '''
     Main game class.
     '''
-    def __init__(self, first_scene = "intro"):
+    def __init__(self, first_scene = None):
         pygame.init()
         self.screen = screen
         pygame.display.set_caption("GONE")
@@ -24,7 +25,7 @@ class Game():
         Init every single Scene
         '''
 
-        self.scene_manager = Scene_manager("menu", first_scene)
+        self.scene_manager = Scene_manager("menu")
         self.menu = Menu(self.scene_manager)
         self.settings = Settings(self.scene_manager)
         self.intro = Intro(self.scene_manager)
@@ -63,6 +64,12 @@ class Game():
             "university" : self.university,
             "finale" : self.finale
         }
+
+        #Play starts the game from here
+        if first_scene is None:
+            rooms = [name for name in self.scenes if name not in ("menu", "settings")]
+            first_scene = save.load(rooms) or "intro"
+        self.scene_manager.prev_scene = first_scene
 
     def run(self):
         self.bgm_channel.play(music["menusong"], -1)
@@ -118,5 +125,8 @@ class Scene_manager():
         if prev_scene:
             self.prev_scene = prev_scene
         self.current_scene = scene
+        #the end of the game is reached, next time it starts from the beginning
+        if scene == "finale":
+            save.clear()
 
 

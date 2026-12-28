@@ -9,6 +9,7 @@ from src.interaction import Dialog, Friend, Passcode, Piano
 from src.lighting import Light, Dim
 from src.soundbar import sfx, music
 from src.jumpscare import Jumpscare, crash
+from src import save
 
 pygame.init()
 
@@ -302,8 +303,10 @@ class Scene3(Room):
 class MonsterRoom(Room):
     '''
     A room where the monster with the axe can catch the player.
-    When it happens, the screen goes black, the jumpscare video plays and the game crashes
+    When it happens, the screen goes black, the jumpscare video plays and the game crashes.
+    The next time the game starts from restart_scene
     '''
+    restart_scene = None        #this room itself, if it is not set
     def __init__(self, scene_manager):
         super().__init__(scene_manager)
         self.monster = None
@@ -338,6 +341,8 @@ class MonsterRoom(Room):
         self.monster.chase(self.player.cell, can_walk)
         if self.monster.touches(self.player):
             self.state = "caught"
+            #saved right away, so closing the window during the video does not help
+            save.save(self.restart_scene or self.name)
             self.jumpscare = Jumpscare()
 
     def play(self, events):
@@ -553,6 +558,7 @@ class Scene7(MonsterRoom):
     '''
     name = "scene7"
     next_scene = "limbo"
+    restart_scene = "scene6"    #the L-shaped room with the mirage
 
     steps_to_appear = 3         #the monster comes when the player is that many tiles away from the start
     time_to_appear = 5000       #or after this many milliseconds, if the player does not go anywhere
